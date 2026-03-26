@@ -487,10 +487,16 @@ class TabletModule(BaseModule):
         self.service = get_tablet_service()
         super().__init__(parent, context, **kwargs)
     
+    def _create_content(self) -> None:
+        """Create main content area - calls _create_ui for module content."""
+        self.content = tk.Frame(self, bg=self.cget("bg"))
+        self.content.grid(row=1, column=0, sticky="nsew", padx=10, pady=10)
+        self._create_ui()
+
     def _create_ui(self):
         """Create the tablet module UI."""
         # Toolbar
-        toolbar = ttk.Frame(self)
+        toolbar = ttk.Frame(self.content)
         toolbar.pack(fill=tk.X, padx=5, pady=5)
         
         ttk.Button(toolbar, text="Нова партида", command=self._new_batch).pack(side=tk.LEFT, padx=5)
@@ -498,7 +504,7 @@ class TabletModule(BaseModule):
         ttk.Button(toolbar, text="Експортирай", command=self._export_batch).pack(side=tk.LEFT, padx=5)
         
         # Main notebook
-        self.notebook = ttk.Notebook(self)
+        self.notebook = ttk.Notebook(self.content)
         self.notebook.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         
         # Formula browser tab

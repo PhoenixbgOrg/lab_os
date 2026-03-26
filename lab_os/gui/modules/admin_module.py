@@ -1226,10 +1226,16 @@ class AdminModule(BaseModule):
         self._editors: Dict[str, SettingsEditor] = {}
         super().__init__(parent, context, **kwargs)
     
+    def _create_content(self) -> None:
+        """Create main content area - calls _create_ui for module content."""
+        self.content = tk.Frame(self, bg=self.cget("bg"))
+        self.content.grid(row=1, column=0, sticky="nsew", padx=10, pady=10)
+        self._create_ui()
+
     def _create_ui(self):
         """Create the admin module UI."""
         # Toolbar
-        toolbar = ttk.Frame(self)
+        toolbar = ttk.Frame(self.content)
         toolbar.pack(fill=tk.X, padx=5, pady=5)
         
         ttk.Button(toolbar, text="Save All", command=self._save_all).pack(side=tk.LEFT, padx=5)
@@ -1239,7 +1245,7 @@ class AdminModule(BaseModule):
                  foreground="#f85149").pack(side=tk.LEFT)
         
         # Main notebook
-        self.notebook = ttk.Notebook(self)
+        self.notebook = ttk.Notebook(self.content)
         self.notebook.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         
         # Company Settings Tab
