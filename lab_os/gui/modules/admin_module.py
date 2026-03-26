@@ -999,11 +999,13 @@ class LotDialog(tk.Toplevel):
             
             lot = MaterialLot(
                 lot_id=self.lot_id_var.get().strip(),
+                material_id=self.material_id,
                 quantity=float(self.quantity_var.get()),
                 unit=self.unit_var.get(),
-                coa_reference=self.coa_var.get().strip() or None,
+                supplier_lot=self.coa_var.get().strip() or None,
                 expiry_date=datetime.strptime(self.expiry_var.get(), "%Y-%m-%d") if self.expiry_var.get() else None,
-                storage_location=self.location_var.get().strip() or None,
+                storage_location=self.location_var.get().strip() or "",
+                coa_available=bool(self.coa_var.get().strip()),
                 qc_passed=self.qc_var.get(),
             )
             

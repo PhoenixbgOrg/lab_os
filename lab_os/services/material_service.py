@@ -58,16 +58,26 @@ class MaterialService:
             self._materials = EXAMPLE_MATERIALS.copy()
             self._save_materials()
         
-        # Load inventory
+        # Load inventory with backward compatibility for old schema
         inventory_config = ConfigManager.load("inventory.json", {})
         for item_id, data in inventory_config.get("items", {}).items():
-            self._inventory[item_id] = InventoryItem(
-                material_id=data["material_id"],
-                total_quantity=data.get("total_quantity", 0),
-                unit=data.get("unit", "g"),
-                min_stock=data.get("min_stock", 0),
-                reorder_point=data.get("reorder_point", 0),
-            )
+            try:
+                # Handle old inventory data that may lack material_id field
+                # In older schema, item_id was often the material_id
+                material_id = data.get("material_id", item_id)
+                if not material_id:
+                    material_id = item_id
+
+                self._inventory[item_id] = InventoryItem(
+                    material_id=material_id,
+                    total_quantity=data.get("total_quantity", 0),
+                    unit=data.get("unit", "g"),
+                    min_stock=data.get("min_stock", 0),
+                    reorder_point=data.get("reorder_point", 0),
+                )
+            except Exception as e:
+                print(f"Warning: Could not load inventory item {item_id}: {e}")
+                # Skip corrupted items - don't crash the entire service
     
     def _save_materials(self):
         """Save materials to config."""
